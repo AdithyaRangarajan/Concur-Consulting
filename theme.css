@@ -1,0 +1,67 @@
+/* Ethiack design tokens, layered over styles.css. Remove its <link> from the HTML pages to return to black and gold.
+   Space Grotesk and Space Mono stand in for the paid FK Grotesk fonts. Body text stays 16px for readability.
+   The previous violet editorial theme is kept in theme-editorial.css. */
+:root {
+  --light-grey-200: #daeded; --light-grey-600: #88a5ac; --light-grey-800: #536f74; --light-grey-900: #3a555a;
+  --green-900: #154d32; --green-800: #1f7447; --muted-green-700: #394f44; --red: #d12332; --white: #fff;
+
+  --bg: var(--light-grey-200); --surface: var(--white); --text: var(--green-900); --muted: var(--light-grey-900);
+  --gold-100: var(--green-900); --gold-300: var(--green-800); --gold-500: var(--green-800); --gold-700: var(--light-grey-600);
+  --line: rgba(58, 85, 90, .18); --error: #7c2329;
+  --gold-grad: linear-gradient(var(--green-800), var(--green-800)); --glow: none;
+  --shadow: rgba(0, 0, 0, .15) 0 4px 16px 0;
+  --display: "Space Grotesk", Helvetica, sans-serif; --body: "Space Grotesk", Helvetica, sans-serif;
+  --mono: "Space Mono", ui-monospace, monospace;
+}
+
+h1, h2, h3, b, strong, button, .btn, .brand { font-weight: 400; }
+h1, h2, h3 { letter-spacing: -.02em; }
+h2 { font-size: clamp(2rem, 4.2vw, 3.75rem); line-height: 1; }
+.dot { color: var(--red); }
+.eyebrow, .badge, .tabrow .tabs button, .footer h2, .footer h3 { font-family: var(--mono); letter-spacing: 0; }
+.eyebrow { color: var(--green-800); }
+.skip-link { background: var(--green-900); color: var(--white); }
+:focus-visible { outline-color: var(--red); }
+
+.nav { background: var(--white); border-color: transparent; border-radius: 40px; box-shadow: var(--shadow); }
+.brand small { color: var(--light-grey-800); }
+.drop ul { background: var(--white); border-radius: 16px; box-shadow: var(--shadow); }
+.menu-toggle { border-radius: 28px; }
+
+.btn { border-radius: 40px; background: var(--green-900); color: var(--white); box-shadow: none; font-family: var(--mono); font-size: .875rem; transition: background-color .25s cubic-bezier(.23, 1, .32, 1), color .25s cubic-bezier(.23, 1, .32, 1); }
+.btn:hover { background: var(--green-800); box-shadow: none; transform: none; }
+.btn-ghost { background: transparent; color: var(--green-900); border-color: var(--green-900); }
+.btn-ghost:hover { background: var(--light-grey-200); color: var(--green-900); }
+.round, .tabrow .tabs button, .choices label { background-color: var(--white); border-radius: 28px; }
+.round { border-radius: 100%; }
+.tabrow .tabs button { font-size: .8125rem; }
+.tabrow .tabs button[aria-selected="true"], .boxed button[aria-selected="true"] { background: var(--green-900); border-color: var(--green-900); color: var(--white); }
+.boxed button[aria-selected="true"] svg { stroke: var(--white); }
+.boxed button { background: var(--white); border-radius: 16px; }
+
+/* Hero: the video stays vivid and the words sit on a solid panel */
+.hero-pin::after { background: linear-gradient(transparent 75%, var(--light-grey-200)); }
+.hero-pin > .wrap { width: min(980px, 100% - 32px); padding: clamp(20px, 4vh, 36px) clamp(16px, 4vw, 36px); background: var(--light-grey-200); border-radius: 28px; box-shadow: var(--shadow); }
+.hero h1 { font-size: clamp(2.25rem, min(7vw, 9vh), 6rem); line-height: 1; }
+.hero h1 .gold-text { color: var(--green-800); }
+.hero .lead, .hero .checks { color: var(--light-grey-900); }
+.hero .checks { margin-top: 16px; font-family: var(--mono); font-size: .8125rem; }
+.hero .sub { margin-top: 16px; }
+.hero .actions { margin-top: 24px; }
+.badge { background: var(--white); border: 0; border-radius: 40px; margin-bottom: 20px; }
+
+.panel, .stats article, .tools li, form { background: var(--white); border-color: transparent; border-radius: 16px; box-shadow: var(--shadow); }
+.stats article:hover, .tools li:hover { border-color: var(--green-800); }
+.tools li, .boxed button { border-width: 1px; }
+.tech-tabs.boxed button[aria-selected="true"]::after { border-top-color: var(--green-900); }
+
+/* Text over photographs stays white */
+.cards article { color: var(--white); border-radius: 16px; }
+.cards article h3, .desc { color: var(--white); }
+
+.footer { background: var(--white); border-top: 0; }
+.social a { background: var(--light-grey-200); }
+input, textarea { background: var(--white); border-radius: 12px; }
+.choices label:has(:checked) { background: var(--light-grey-200); border-color: var(--green-800); }
+.contact address, .result { border-color: var(--green-800); }
+.status { color: var(--green-800); }

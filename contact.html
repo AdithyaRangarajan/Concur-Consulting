@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Concur India</title>
+  <meta name="description" content="Concur is a consulting firm in India helping businesses sharpen strategy, run better operations and grow.">
+  <meta name="theme-color" content="#DAEDED">
+  <link rel="icon" href="logo-mark.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400&family=Space+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="index.html#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="wrap nav" aria-label="Primary">
+      <a class="brand" href="index.html#main"><img src="logo-mark.png" alt="" width="36" height="36"><span>CONCUR <small>INDIA</small></span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html#about">Company</a></li>
+        <li><a href="index.html#industries">Industries</a></li>
+        <li class="drop"><button type="button" aria-expanded="false" aria-controls="drop-menu">Services <span aria-hidden="true">▾</span></button>
+          <ul id="drop-menu"><li><a href="index.html#services" data-tab="svc-t0">Business Strategy</a></li><li><a href="index.html#services" data-tab="svc-t1">Operations</a></li><li><a href="index.html#services" data-tab="svc-t2">Financial Advisory</a></li><li><a href="index.html#services" data-tab="svc-t3">People & Organisation</a></li><li><a href="index.html#services" data-tab="svc-t4">Digital Transformation</a></li><li><a href="index.html#services" data-tab="svc-t5">Risk & Compliance</a></li></ul>
+        </li>
+        <li><a href="contact.html#health-check">Health check</a></li>
+        <li><a class="btn" href="contact.html">Contact Us</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="page">
+    <section class="section contact" id="contact">
+      <div class="wrap contact-grid">
+        <div>
+          <p class="eyebrow">Get in touch</p>
+          <h1>Let's talk about your next move</h1>
+          <p class="lead">Tell us where the business is and where you want it to be.</p>
+          <address>
+            Level 4, Sample Tower, MG Road, Bengaluru 560001<br>
+            +91 00000 00000<br>
+            hello@concur.example
+          </address>
+        </div>
+        <form id="contact-form" novalidate>
+          <label for="name">Name <span aria-hidden="true">*</span></label>
+          <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+          <p class="error" id="name-error"></p>
+          <label for="email">Email <span aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+          <p class="error" id="email-error"></p>
+          <label for="message">How can we help? <span aria-hidden="true">*</span></label>
+          <textarea id="message" name="message" rows="4" required aria-describedby="message-error"></textarea>
+          <p class="error" id="message-error"></p>
+          <button class="btn btn-lg" type="submit">Send enquiry</button>
+          <p class="status" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="health-check">
+      <div class="wrap narrow">
+        <p class="eyebrow">Business health check</p>
+        <h2>Find your weakest link in one minute</h2>
+        <form id="health-form" novalidate>
+          <fieldset>
+            <legend>1. Does your team know the top three priorities for this year?</legend>
+            <div class="choices">
+              <label><input type="radio" name="strategy" value="2"> Yes</label>
+              <label><input type="radio" name="strategy" value="1"> Partly</label>
+              <label><input type="radio" name="strategy" value="0"> No</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>2. Are your core processes written down and followed?</legend>
+            <div class="choices">
+              <label><input type="radio" name="operations" value="2"> Yes</label>
+              <label><input type="radio" name="operations" value="1"> Partly</label>
+              <label><input type="radio" name="operations" value="0"> No</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>3. Can you forecast your cash position for the next three months?</legend>
+            <div class="choices">
+              <label><input type="radio" name="finance" value="2"> Yes</label>
+              <label><input type="radio" name="finance" value="1"> Partly</label>
+              <label><input type="radio" name="finance" value="0"> No</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>4. Does every important area have a clear owner?</legend>
+            <div class="choices">
+              <label><input type="radio" name="people" value="2"> Yes</label>
+              <label><input type="radio" name="people" value="1"> Partly</label>
+              <label><input type="radio" name="people" value="0"> No</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>5. Do your systems give you up-to-date numbers without manual work?</legend>
+            <div class="choices">
+              <label><input type="radio" name="digital" value="2"> Yes</label>
+              <label><input type="radio" name="digital" value="1"> Partly</label>
+              <label><input type="radio" name="digital" value="0"> No</label>
+            </div>
+          </fieldset>
+          <p class="error" id="health-error" role="alert"></p>
+          <button class="btn btn-lg" type="submit">Show my score</button>
+        </form>
+        <div class="result" id="health-result" tabindex="-1" hidden>
+          <p class="score gold-text" id="health-score"></p>
+          <p id="health-summary"></p>
+          <a class="btn btn-lg" href="#contact" id="health-cta">Talk to us about this</a>
+          <p class="hint">A quick self-check, not a formal assessment. Your answers stay in your browser.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div><a class="brand" href="index.html#main"><img src="logo-mark.png" alt="" width="36" height="36"><span>CONCUR <small>INDIA</small></span></a><p>Consulting for businesses that want to decide faster, run better and grow with confidence.</p>
+          <ul class="social"><li><a href="#" aria-label="LinkedIn (link to be added)">in</a></li><li><a href="#" aria-label="X (link to be added)">X</a></li><li><a href="#" aria-label="Instagram (link to be added)">ig</a></li><li><a href="#" aria-label="Facebook (link to be added)">f</a></li></ul></div>
+        <address><strong>Contact (sample details)</strong>Address:<br>Level 4, Sample Tower, MG Road, Bengaluru 560001<br><br>Phone:<br>+91 00000 00000<br><br>Email:<br>hello@concur.example</address>
+      </div>
+      <div class="footer-cols">
+        <div><h3>Services</h3><ul><li><a href="index.html#services">Business Strategy</a></li><li><a href="index.html#services">Operations</a></li><li><a href="index.html#services">Financial Advisory</a></li><li><a href="index.html#services">People & Organisation</a></li><li><a href="index.html#services">Digital Transformation</a></li><li><a href="index.html#services">Risk & Compliance</a></li></ul></div>
+        <div><h3>Solutions</h3><ul><li><a href="index.html#services">Growth roadmap</a></li><li><a href="index.html#services">Cost optimisation</a></li><li><a href="index.html#services">Process redesign</a></li><li><a href="index.html#services">Market entry</a></li><li><a href="index.html#services">Performance dashboards</a></li></ul></div>
+        <div><h3>Capabilities</h3><ul><li><a href="index.html#services">Growth Strategy</a></li><li><a href="index.html#services">Process Excellence</a></li><li><a href="index.html#services">Performance Dashboards</a></li><li><a href="index.html#services">Organisation Design</a></li><li><a href="index.html#services">AI and Automation</a></li></ul></div>
+        <div><h3>Industries</h3><ul><li><a href="index.html#industries">Financial & Professional Services</a></li><li><a href="index.html#industries">Healthcare & Education</a></li><li><a href="index.html#industries">Retail, Hospitality & Consumer</a></li><li><a href="index.html#industries">Industrial & Property</a></li><li><a href="index.html#industries">Logistics & Supply Chain</a></li><li><a href="index.html#industries">Technology & Digital Media</a></li></ul></div>
+      </div>
+      <p class="legal">© <span id="year">2026</span> Concur, India. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
