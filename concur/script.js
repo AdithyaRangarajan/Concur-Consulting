@@ -15,7 +15,9 @@ document.addEventListener("keydown", (e) => {
 });
 
 if (document.getElementById("contact-form")) {
-// No form service yet: a valid enquiry opens the visitor's email app with the message filled in.
+// The web app address from automation/README.md goes here. It saves the enquiry and sends the emails.
+// While it is empty, a valid enquiry opens the visitor's email app with the message filled in.
+const ENQUIRY_URL = "";
 const form = document.getElementById("contact-form");
 const status = form.querySelector(".status");
 const messages = { name: "Enter your name.", email: "Enter a valid email address.", message: "Tell us how we can help." };
@@ -31,14 +33,35 @@ form.addEventListener("submit", (e) => {
     if (!ok && !firstInvalid) firstInvalid = field;
   }
   status.textContent = "";
-  if (!firstInvalid) {
-    const value = (id) => document.getElementById(id).value.trim();
+  const value = (id) => document.getElementById(id).value.trim();
+  if (!firstInvalid && ENQUIRY_URL) {
+    sendEnquiry({ name: value("name"), email: value("email"), message: value("message"), company_url: form.elements.company_url.value });
+  } else if (!firstInvalid) {
     location.href = "mailto:hello@concur.example?subject=" + encodeURIComponent("Enquiry from " + value("name")) +
       "&body=" + encodeURIComponent(value("message") + "\n\n" + value("name") + "\n" + value("email"));
     status.textContent = "Your email app should open with the enquiry ready to send. The address is a sample for now.";
   }
   if (firstInvalid) firstInvalid.focus();
 });
+
+async function sendEnquiry(enquiry) {
+  const button = form.querySelector('[type="submit"]');
+  if (button.disabled) return;
+  button.disabled = true;
+  status.textContent = "Sending your enquiry…";
+  try {
+    // Sent as plain text because Apps Script cannot answer the browser's extra check for JSON.
+    const response = await fetch(ENQUIRY_URL, { method: "POST", body: JSON.stringify(enquiry) });
+    const result = await response.json();
+    if (!result.ok) throw new Error(result.error);
+    form.reset();
+    status.textContent = `Thank you, ${enquiry.name}. Your enquiry has reached us and we will write to you at ${enquiry.email}.`;
+  } catch {
+    status.textContent = "Your enquiry could not be sent. Nothing you typed is lost, so please try again in a minute.";
+  } finally {
+    button.disabled = false;
+  }
+}
 
 // Business health check: scored in the browser, nothing is sent or stored.
 const healthForm = document.getElementById("health-form");
