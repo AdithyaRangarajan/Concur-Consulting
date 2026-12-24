@@ -61,7 +61,7 @@ h2 { font-size: clamp(2rem, 4.2vw, 3.75rem); line-height: 1; }
 
 .footer { background: var(--white); border-top: 0; }
 .social a { background: var(--light-grey-200); }
-input, textarea { background: var(--white); border-radius: 12px; }
+input, select, textarea { background: var(--white); border-radius: 12px; }
 .choices label:has(:checked) { background: var(--light-grey-200); border-color: var(--green-800); }
 .contact address, .result { border-color: var(--green-800); }
 .status { color: var(--green-800); }
