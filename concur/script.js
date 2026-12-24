@@ -33,7 +33,7 @@ form.addEventListener("submit", (e) => {
   status.textContent = "";
   if (!firstInvalid) {
     const value = (id) => document.getElementById(id).value.trim();
-    location.href = "mailto:hello@concur.example?subject=" + encodeURIComponent("Enquiry from " + value("name")) +
+    location.href = "mailto:hello@concurindia.in?subject=" + encodeURIComponent("Enquiry from " + value("name")) +
       "&body=" + encodeURIComponent(value("message") + "\n\n" + value("name") + "\n" + value("email"));
     status.textContent = "Your email app should open with the enquiry ready to send. The address is a sample for now.";
   }
