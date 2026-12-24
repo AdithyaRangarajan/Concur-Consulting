@@ -53,6 +53,21 @@
           <label for="email">Email <span aria-hidden="true">*</span></label>
           <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
           <p class="error" id="email-error"></p>
+          <label for="company">Company <small>(optional)</small></label>
+          <input id="company" name="company" autocomplete="organization" maxlength="150">
+          <p class="error"></p>
+          <label for="phone">Phone <small>(optional)</small></label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" aria-describedby="phone-error">
+          <p class="error" id="phone-error"></p>
+          <label for="contact-method">How should we reply?</label>
+          <select id="contact-method" name="contact_method">
+            <option value="email">By email</option>
+            <option value="phone">By phone</option>
+          </select>
+          <p class="error"></p>
+          <label for="budget">Budget range <small>(optional)</small></label>
+          <input id="budget" name="budget" autocomplete="off" maxlength="100">
+          <p class="error"></p>
           <label for="message">How can we help? <span aria-hidden="true">*</span></label>
           <textarea id="message" name="message" rows="4" required aria-describedby="message-error"></textarea>
           <p class="error" id="message-error"></p>

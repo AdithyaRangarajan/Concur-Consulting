@@ -156,8 +156,9 @@ legend { font-weight: 600; margin-bottom: 12px; }
 .choices label:has(:checked) { background: rgba(212, 175, 55, .12); border-color: var(--gold-500); }
 .choices input { width: auto; min-height: 0; accent-color: var(--gold-500); }
 label { display: block; font-weight: 600; margin-bottom: 6px; }
-input, textarea { width: 100%; min-height: 48px; padding: 12px 14px; background: var(--bg); color: var(--text); border: 1px solid var(--gold-700); border-radius: 10px; font: inherit; }
+input, select, textarea { width: 100%; min-height: 48px; padding: 12px 14px; background: var(--bg); color: var(--text); border: 1px solid var(--gold-700); border-radius: 10px; font: inherit; }
 textarea { resize: vertical; }
+label small { font-weight: 400; color: var(--muted); }
 [aria-invalid="true"] { border-color: var(--error); }
 .error { color: var(--error); font-size: .875rem; min-height: 1.6em; margin: 4px 0 8px; }
 .status { margin-top: 14px; color: var(--gold-100); }

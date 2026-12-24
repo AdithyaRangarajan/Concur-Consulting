@@ -14,6 +14,17 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && links.classList.contains("open")) { setMenu(false); toggle.focus(); }
 });
 
+// Remember the first page and campaign of the visit, so an enquiry can say where it came from.
+let enquirySource = "";
+try {
+  if (!sessionStorage.getItem("source")) {
+    const campaign = [...new URLSearchParams(location.search)].filter(([key]) => key.startsWith("utm_")).map(([key, value]) => `${key.slice(4)}: ${value}`);
+    const from = document.referrer ? new URL(document.referrer).hostname : "";
+    sessionStorage.setItem("source", [`first page: ${location.pathname}`, from && `from: ${from}`, ...campaign].filter(Boolean).join(", ").slice(0, 500));
+  }
+  enquirySource = sessionStorage.getItem("source");
+} catch { /* Storage is blocked, so the enquiry goes without a source. */ }
+
 if (document.getElementById("contact-form")) {
 // The web app address from automation/README.md goes here. It saves the enquiry and sends the emails.
 // While it is empty, a valid enquiry opens the visitor's email app with the message filled in.
@@ -32,13 +43,19 @@ form.addEventListener("submit", (e) => {
     document.getElementById(`${id}-error`).textContent = ok ? "" : text;
     if (!ok && !firstInvalid) firstInvalid = field;
   }
+  const phone = document.getElementById("phone");
+  const needsPhone = form.elements.contact_method.value === "phone" && !phone.value.trim();
+  phone.setAttribute("aria-invalid", String(needsPhone));
+  document.getElementById("phone-error").textContent = needsPhone ? "Enter a phone number, or choose email." : "";
+  if (needsPhone && (!firstInvalid || firstInvalid.id === "message")) firstInvalid = phone;
   status.textContent = "";
   const value = (id) => document.getElementById(id).value.trim();
   if (!firstInvalid && ENQUIRY_URL) {
-    sendEnquiry({ name: value("name"), email: value("email"), message: value("message"), company_url: form.elements.company_url.value });
+    sendEnquiry({ ...Object.fromEntries(new FormData(form)), source: enquirySource });
   } else if (!firstInvalid) {
     location.href = "mailto:hello@concur.example?subject=" + encodeURIComponent("Enquiry from " + value("name")) +
-      "&body=" + encodeURIComponent(value("message") + "\n\n" + value("name") + "\n" + value("email"));
+      "&body=" + encodeURIComponent([value("message") + "\n", value("name"), value("company"), value("email"), value("phone"),
+        value("budget") && "Budget: " + value("budget"), "Reply " + form.elements.contact_method.selectedOptions[0].text.toLowerCase()].filter(Boolean).join("\n"));
     status.textContent = "Your email app should open with the enquiry ready to send. The address is a sample for now.";
   }
   if (firstInvalid) firstInvalid.focus();
@@ -55,7 +72,7 @@ async function sendEnquiry(enquiry) {
     const result = await response.json();
     if (!result.ok) throw new Error(result.error);
     form.reset();
-    status.textContent = `Thank you, ${enquiry.name}. Your enquiry has reached us and we will write to you at ${enquiry.email}.`;
+    status.textContent = `Thank you, ${enquiry.name}. Your enquiry has reached us. Look out for our email to ${enquiry.email}.`;
   } catch {
     status.textContent = "Your enquiry could not be sent. Nothing you typed is lost, so please try again in a minute.";
   } finally {
