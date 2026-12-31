@@ -79,3 +79,7 @@ The single-file copy, `concur-india.html`, holds its own copy of the contact pag
 ## Test
 
 `node --test automation/test.js` runs everything against fake Google services and a fake Claude. It sends nothing.
+
+## Dashboard
+
+Add `Dashboard.gs` to the Apps Script project as a script file named `Dashboard`, then run `buildDashboard` once. It adds a **Dashboard** tab to the enquiries sheet with totals, breakdowns and the enquiries waiting for you. The figures update by themselves.

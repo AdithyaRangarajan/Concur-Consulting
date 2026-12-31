@@ -494,3 +494,12 @@ test("asking to stop while research runs closes the enquiry", () => {
   assert.equal(w.row().Status, "Closed");
   assert.equal(w.toCustomer().length, 1);
 });
+
+test("the dashboard formulas point at the right columns", () => {
+  const context = vm.createContext({});
+  const load = (f) => fs.readFileSync(__dirname + "/" + f, "utf8");
+  vm.runInContext(load("Code.gs") + load("Dashboard.gs") + "\nthis.rows = dashboardRows();", context);
+  assert.equal(context.rows[4][1], '=COUNTIF(Enquiries!J2:J,"Needs you")');
+  assert.match(context.rows[13][0], /Enquiries!A2:A,Enquiries!B2:B,Enquiries!D2:D,Enquiries!L2:L,Enquiries!J2:J,Enquiries!M2:M/);
+  assert.ok(context.rows.every((r) => r.length === 10));
+});
