@@ -21,7 +21,7 @@ Sign in to the Google account the emails should come from.
 4. In the editor, choose `setUp` and press **Run**. Google asks for permission. Because this is your own private script it may warn that the app is not verified: choose **Advanced**, then continue. The log shows a link to your new sheet.
 5. Run `previewAssistant`. You get one email showing how it handles four made-up enquiries.
 6. Choose **Deploy > New deployment > Web app**. Set **Execute as** to yourself and **Who has access** to **Anyone**. Copy the address ending in `/exec`.
-7. In `concur/script.js`, paste it between the quotes of `const ENQUIRY_URL = "";` and publish the site.
+7. In `concur/script.js`, paste it between the quotes of `const ENQUIRY_URL = "";` and publish the site. Do the same in `concur-india.html`, where the line reads `const ENQUIRY_URL = \"\";`.
 8. Send an enquiry from the live site. The answer comes to you, marked [TEST]. Reply to it to play the customer.
 9. When you are happy, change **Send to real customers** to **Yes** in the sheet's Settings tab.
 
@@ -74,7 +74,7 @@ These are in the code, so they hold even if the assistant gets something wrong. 
 - **Gmail:** a free account can email [100 recipients a day](https://developers.google.com/apps-script/guides/services/quotas) from a script. This one stops at 40 customer emails and 40 alerts. Anything above that waits in the sheet.
 - **Privacy:** enquiries are sent to Anthropic to write the reply, and this model needs 30-day data retention. Mention this in your privacy policy.
 
-The single-file copy, `concur-india.html`, is not connected. Its form still opens the visitor's email app.
+The single-file copy, `concur-india.html`, holds its own copy of the contact page, so set `ENQUIRY_URL` there as well, and repeat any later form change in it.
 
 ## Test
 
