@@ -28,7 +28,7 @@ try {
 if (document.getElementById("contact-form")) {
 // The web app address from automation/README.md goes here. It saves the enquiry and sends the emails.
 // While it is empty, a valid enquiry opens the visitor's email app with the message filled in.
-const ENQUIRY_URL = "";
+const ENQUIRY_URL = "https://script.google.com/macros/s/AKfycbzroBRTuZklr8Jj6A3wLC0HKdMb3SrbXgt5byUuZV6zvnnJ19Z6dy9-dJhDtgA39fLerQ/exec";
 const form = document.getElementById("contact-form");
 const status = form.querySelector(".status");
 const messages = { name: "Enter your name.", email: "Enter a valid email address.", message: "Tell us how we can help." };
@@ -72,7 +72,7 @@ async function sendEnquiry(enquiry) {
     const result = await response.json();
     if (!result.ok) throw new Error(result.error);
     form.reset();
-    status.textContent = `Thank you, ${enquiry.name}. Your enquiry has reached us. Look out for our email to ${enquiry.email}.`;
+    status.textContent = `Thank you, ${enquiry.name}. Your enquiry has reached us. Look out for our email from darkstar3092@gmail.com.`;
   } catch {
     status.textContent = "Your enquiry could not be sent. Nothing you typed is lost, so please try again in a minute.";
   } finally {
