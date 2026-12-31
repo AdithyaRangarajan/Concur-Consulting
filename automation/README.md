@@ -38,7 +38,6 @@ These are in the sheet's **Settings** tab and take effect within five minutes.
 | Sales and support email | The Google account it runs in |
 | High-value amount | None, so it hands over only deals that are clearly unusually large |
 | Your role | None, so emails are signed "Adithya, Concur India" |
-
 | Most research runs per day | 5. Set 0 to turn research off |
 | Research budget per run (USD) | 3 |
 | Research region | India, used when the enquiry does not name one |
