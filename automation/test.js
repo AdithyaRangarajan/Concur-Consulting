@@ -11,10 +11,12 @@ const MINUTES = 5 / (24 * 60);
 const DECISION = {
   category: "sales", lead_score: "warm", reply_subject: "Late warehouse orders", next_action: "request_info", assigned_to: "sales",
   reply_body: "Thanks for explaining the late orders. Which warehouse is hit hardest?", crm_notes: "Three warehouses, late orders.", requires_human_review: false,
+  research_pain_point: "", research_industry: "", research_region: "",
 };
 
 function start({ now = "2026-12-22T06:00:00Z", live = true } = {}) { // Tuesday, 11:30 in India
-  const world = { now: new Date(now).getTime(), sent: [], inbox: [], props: {}, sheets: {}, calls: [], decision: {}, stopReason: "end_turn", failSend: false, failClaude: false };
+  const world = { now: new Date(now).getTime(), sent: [], inbox: [], props: {}, sheets: {}, calls: [], decision: {}, stopReason: "end_turn", failSend: false, failClaude: false,
+    agentCalls: [], session: { status: "running", outcome_evaluations: [] }, report: "", failAgents: false };
 
   class Clock extends Date { constructor(...a) { super(...(a.length ? a : [world.now])); } static now() { return world.now; } }
   const cell = (v) => {
@@ -39,12 +41,28 @@ function start({ now = "2026-12-22T06:00:00Z", live = true } = {}) { // Tuesday,
     const headers = {};
     head.replace(/\r\n /g, " ").split("\r\n").forEach((l) => { const i = l.indexOf(": "); headers[l.slice(0, i)] = l.slice(i + 2)
       .replace(/\?= =\?/g, "?==?").replace(/=\?UTF-8\?B\?(.*?)\?=/g, (m, b) => Buffer.from(b, "base64").toString()); });
-    return { headers, body: Buffer.from(body, "base64").toString() };
+    const boundary = (headers["Content-Type"].match(/boundary="(.+)"/) || [])[1];
+    if (!boundary) return { headers, body: Buffer.from(body, "base64").toString() };
+    const source = Buffer.from(raw, "base64url").toString();
+    const [text, attached] = source.split("--" + boundary).slice(1, -1).map((part) => Buffer.from(part.split("\r\n\r\n")[1], "base64").toString());
+    return { headers, body: text, attached };
   };
   const all = () => [...world.sent, ...world.inbox];
   const asGmail = (m) => ({ id: m.id, threadId: m.threadId, labelIds: m.labels, payload: {
     mimeType: "text/plain", body: { data: [...Buffer.from(m.body || "")] },
     headers: Object.entries({ "Message-ID": `<${m.id}@mail>`, ...m.headers }).map(([name, value]) => ({ name, value })) } });
+  const managed = (path, options) => {
+    world.agentCalls.push({ method: options.method, path, headers: options.headers, body: options.payload && JSON.parse(options.payload) });
+    const reply = (data) => ({ getResponseCode: () => (world.failAgents ? 529 : 200), getContentText: () => (typeof data === "string" ? data : JSON.stringify(data)) });
+    if (path === "/v1/agents") return reply({ id: "agent_1" });
+    if (path === "/v1/environments") return reply({ id: "env_1" });
+    if (path === "/v1/sessions") return reply({ id: "sesn_1" });
+    if (path === "/v1/sessions/sesn_1") return reply(world.session);
+    if (path === "/v1/sessions/sesn_1/events") return reply({});
+    if (path === "/v1/files?scope_id=sesn_1") return reply({ data: world.report ? [{ id: "file_1", filename: "report.md", downloadable: true }] : [] });
+    if (path === "/v1/files/file_1/content") return reply(world.report);
+    throw new Error("unexpected " + path);
+  };
   const context = vm.createContext({
     Date: Clock, console: { log() {}, error() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => world.props[k] ?? null, setProperty: (k, v) => { world.props[k] = v; } }) },
@@ -53,6 +71,7 @@ function start({ now = "2026-12-22T06:00:00Z", live = true } = {}) { // Tuesday,
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     ContentService: { MimeType: { JSON: "json" }, createTextOutput: (t) => ({ setMimeType: () => JSON.parse(t) }) },
     UrlFetchApp: { fetch: (url, options) => {
+      if (!url.endsWith("/v1/messages")) return managed(url.replace("https://api.anthropic.com", ""), options);
       const request = JSON.parse(options.payload);
       world.calls.push({ url, headers: options.headers, ...request, input: JSON.parse(request.messages[0].content) });
       if (world.failClaude) return { getResponseCode: () => 529, getContentText: () => "overloaded" };
@@ -89,7 +108,7 @@ function start({ now = "2026-12-22T06:00:00Z", live = true } = {}) { // Tuesday,
       Threads: { get: (me, id) => ({ messages: all().filter((m) => m.threadId === id).map(asGmail) }) },
     } },
   });
-  vm.runInContext(fs.readFileSync(__dirname + "/Code.gs", "utf8"), context);
+  for (const file of ["Code.gs", "Research.gs"]) vm.runInContext(fs.readFileSync(__dirname + "/" + file, "utf8"), context);
   context.setUp();
   world.props.ANTHROPIC_API_KEY = "test-key";
 
@@ -367,4 +386,111 @@ test("the preview emails only the owner", () => {
   w.context.previewAssistant();
   assert.equal(w.calls.length, 4);
   assert.deepEqual(w.sent.map((m) => m.headers.To), [OWNER]);
+});
+
+/* ---------- Industry research ---------- */
+
+const PROBLEM = { lead_score: "hot", research_pain_point: "Mehta Textiles orders leave three warehouses late.", research_industry: "textiles", research_region: "" };
+const REPORT = "# Report\nLate dispatch is often caused by manual picking. Source: https://stats.example/x";
+const finished = (w) => { w.session = { status: "idle", outcome_evaluations: [{ result: "satisfied" }] }; w.report = REPORT; };
+const started = (w) => w.agentCalls.filter((c) => c.path === "/v1/sessions");
+
+function research(options) {
+  const w = start(options);
+  w.decision = PROBLEM;
+  w.post({ company: "Mehta Textiles" });
+  return w;
+}
+
+test("a hot sales enquiry starts research without saying who asked", () => {
+  const w = research();
+  const [{ body, headers }] = started(w);
+  assert.equal(headers["anthropic-beta"], "managed-agents-2026-04-01");
+  assert.deepEqual(body.budget, { type: "limit", max_list_cost: { amount: "300", currency: "USD" } });
+  const task = body.initial_events[0].description;
+  assert.match(task, /Pain point: the business orders leave three warehouses late\./);
+  assert.match(task, /Region: India/);
+  assert.doesNotMatch(JSON.stringify(body), /Mehta|rohan/i);
+  assert.equal(w.row().Status, "Researching");
+  assert.equal(w.toCustomer().length, 1);
+  assert.match(w.toCustomer()[0].body, /We are looking into it/);
+  assert.doesNotMatch(w.toCustomer()[0].body, /warehouse/);
+  assert.match(w.toOwner()[0].body, /research has started/);
+  assert.doesNotMatch(w.toOwner()[0].body, /REPLY SENT/);
+});
+
+test("the report becomes a draft that waits for you", () => {
+  const w = research();
+  w.after(MINUTES);
+  assert.equal(w.row().Status, "Researching"); // Still running.
+  finished(w);
+  w.decision = { ...PROBLEM, reply_body: "Manual picking is a common cause, around 30% of delays." };
+  w.after(MINUTES);
+  assert.equal(w.row().Status, "Needs you");
+  assert.equal(w.toCustomer().length, 1); // Only the acknowledgement.
+  assert.equal(w.calls[1].input.research_report, REPORT);
+  assert.match(w.calls[1].system, /# Research findings/);
+  const alert = w.toOwner()[1];
+  assert.match(alert.headers["Content-Type"], /multipart\/mixed/);
+  assert.match(alert.headers.Subject, /^Needs you/);
+  assert.equal(alert.attached, REPORT);
+  assert.match(alert.body, /Check its figures/);
+  w.setCell("Status", "Approved"); w.after(MINUTES);
+  assert.match(w.toCustomer()[1].body, /around 30% of delays/);
+  assert.equal(w.toCustomer()[1].threadId, w.toCustomer()[0].threadId);
+  assert.equal(w.row().Status, "Waiting for customer");
+});
+
+test("the agent is created once and used again", () => {
+  const w = research();
+  w.save({ email: "other@customer.example" }); w.after(MINUTES);
+  assert.equal(w.agentCalls.filter((c) => c.path === "/v1/agents").length, 1);
+});
+
+test("vague, cold and non-sales enquiries get the ordinary reply", () => {
+  for (const decision of [{ research_pain_point: "" }, { lead_score: "cold" }, { category: "support" }, { requires_human_review: true }]) {
+    const w = start();
+    w.decision = { ...PROBLEM, ...decision };
+    w.post();
+    assert.equal(w.agentCalls.length, 0);
+    assert.notEqual(w.row().Status, "Researching");
+  }
+});
+
+test("research stops at the daily limit, or when it cannot start", () => {
+  const w = start();
+  w.set("Most research runs per day", 2); w.decision = PROBLEM;
+  for (let i = 0; i < 4; i++) w.save({ email: `p${i}@customer.example` });
+  w.after(MINUTES);
+  assert.equal(started(w).length, 2);
+  assert.equal(w.row(4).Status, "Waiting for customer");
+  const down = start();
+  down.failAgents = true; down.decision = PROBLEM; down.post();
+  assert.equal(down.row().Status, "Waiting for customer");
+});
+
+test("a run that takes too long is stopped and handed to you", () => {
+  const w = research();
+  w.after(0.1);
+  assert.equal(w.row().Status, "Needs you");
+  assert.equal(w.agentCalls.find((c) => c.path.endsWith("/events")).body.events[0].type, "user.interrupt");
+  assert.match(w.toOwner()[1].body, /did not produce a report/);
+});
+
+test("a run that hits its cap hands over what it has, marked as unchecked", () => {
+  const w = research();
+  w.session = { status: "idle", outcome_evaluations: [{ result: "running" }], usage: { list_cost: { amount: "301" } } };
+  w.report = REPORT; w.after(MINUTES);
+  assert.equal(w.row().Status, "Needs you");
+  assert.match(w.toOwner()[1].body, /did not pass every check/);
+});
+
+test("asking to stop while research runs closes the enquiry", () => {
+  const w = research();
+  w.arrive({ body: "Please do not contact me." });
+  finished(w);
+  w.decision = { next_action: "close", reply_body: "" };
+  w.after(MINUTES);
+  assert.equal(w.row().Status, "Closed");
+  assert.equal(w.toCustomer().length, 1);
 });
