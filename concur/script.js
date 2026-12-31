@@ -53,10 +53,10 @@ form.addEventListener("submit", (e) => {
   if (!firstInvalid && ENQUIRY_URL) {
     sendEnquiry({ ...Object.fromEntries(new FormData(form)), source: enquirySource });
   } else if (!firstInvalid) {
-    location.href = "mailto:hello@concurindia.in?subject=" + encodeURIComponent("Enquiry from " + value("name")) +
+    location.href = "mailto:darkstar3092@gmail.com?subject=" + encodeURIComponent("Enquiry from " + value("name")) +
       "&body=" + encodeURIComponent([value("message") + "\n", value("name"), value("company"), value("email"), value("phone"),
         value("budget") && "Budget: " + value("budget"), "Reply " + form.elements.contact_method.selectedOptions[0].text.toLowerCase()].filter(Boolean).join("\n"));
-    status.textContent = "Your email app should open with the enquiry ready to send. The address is a sample for now.";
+    status.textContent = "Your email app should open with the enquiry ready to send.";
   }
   if (firstInvalid) firstInvalid.focus();
 });
