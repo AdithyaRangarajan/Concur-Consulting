@@ -1,0 +1,16 @@
+{
+  "sender_name": "Your Name",
+  "sender_title": "Founder, Your Company",
+  "from_email": "darkstar3092@gmail.com",
+  "physical_address": "123 Your Street, Your City, Country",
+  "calendar_link": "https://cal.com/your-link",
+
+  "daily_send_cap": 30,
+  "send_delay_seconds": [45, 120],
+  "followup_gap_days": [3, 4, 7],
+  "max_steps": 4,
+
+  "use_local_llm": false,
+  "ollama_url": "http://localhost:11434/api/generate",
+  "ollama_model": "llama3.2"
+}

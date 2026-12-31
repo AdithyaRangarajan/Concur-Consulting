@@ -1,0 +1,7 @@
+# Real lead data must never be committed: this repository is public.
+data/
+logs/
+dashboard/data.js
+*.csv
+!leads_sample.csv
+__pycache__/

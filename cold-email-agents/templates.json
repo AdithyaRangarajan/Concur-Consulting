@@ -1,0 +1,20 @@
+{
+  "default": [
+    {
+      "subject": "Quick question, {first_name}",
+      "body": "Hi {first_name},\n\n{opener}I help {role_plural} at companies like {company} [WHAT YOU DO IN ONE LINE, e.g. cut onboarding time in half].\n\nWorth a quick chat to see if it fits?\n\n{sender_name}\n{sender_title}"
+    },
+    {
+      "subject": "Re: Quick question, {first_name}",
+      "body": "Hi {first_name},\n\nFloating this back up in case it got buried. [ONE-LINE PROOF POINT, e.g. we helped X get Y result in Z weeks].\n\nOpen to a 15-minute call this week? {calendar_link}\n\n{sender_name}"
+    },
+    {
+      "subject": "Re: Quick question, {first_name}",
+      "body": "Hi {first_name},\n\nI'll keep this short: if {company} isn't focused on this right now, no problem. If it is, I can send a 2-minute overview instead of a call.\n\nWant it?\n\n{sender_name}"
+    },
+    {
+      "subject": "Re: Quick question, {first_name}",
+      "body": "Hi {first_name},\n\nLast note from me. I'll close the loop on my side unless you'd like to talk. Either way, best of luck at {company}.\n\n{sender_name}"
+    }
+  ]
+}

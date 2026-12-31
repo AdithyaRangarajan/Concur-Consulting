@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Email Dashboard</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#14181f;--mute:#667085;--line:#e4e7ec;--brand:#2459e8;--good:#12805c;--warn:#b54708;--bad:#c4321c;--soft:#eaf0ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+  header{display:flex;justify-content:space-between;align-items:center;padding:20px 28px 8px;flex-wrap:wrap;gap:8px}
+  h1{font-size:20px;margin:0} .sub{color:var(--mute);font-size:12px}
+  .demo{background:#fff4e5;color:var(--warn);border:1px solid #fed7aa;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+  main{padding:8px 28px 40px;max-width:1280px;margin:auto}
+  .grid{display:grid;gap:14px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .kpi .l{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .kpi .v{font-size:28px;font-weight:700;margin-top:4px} .kpi .h{font-size:11px;color:var(--mute);margin-top:2px}
+  .kpi.alert{border-color:#f4b9ad;background:#fff6f4}
+  h2{font-size:14px;margin:0 0 12px}
+  .two{grid-template-columns:2fr 1fr;margin-top:14px} .three{grid-template-columns:1fr 1fr;margin-top:14px}
+  @media(max-width:900px){.two,.three{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse} th{text-align:left;color:var(--mute);font-weight:600;font-size:12px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top} tr:last-child td{border:0}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600}
+  .interested{background:#dcfae6;color:var(--good)} .meeting{background:#d1e0ff;color:var(--brand)}
+  .replied{background:#fef0c7;color:var(--warn)} .other{background:#eee;color:#555}
+  .bar{height:22px;border-radius:5px;background:var(--brand);color:#fff;font-size:12px;display:flex;align-items:center;padding-left:8px;min-width:34px;white-space:nowrap}
+  .frow{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;margin:6px 0}
+  .snip{color:var(--mute);max-width:360px} details summary{cursor:pointer;color:var(--brand)}
+  pre{white-space:pre-wrap;background:var(--soft);padding:8px;border-radius:8px;margin:6px 0 0;font:12px/1.4 inherit}
+  svg text{font:11px system-ui;fill:var(--mute)} .empty{color:var(--mute);padding:12px 0}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Cold Email Dashboard</h1><div class="sub" id="gen"></div></div>
+  <span class="demo" id="demo" hidden>DEMO DATA, not real clients</span>
+</header>
+<main>
+  <section class="grid kpis" id="kpis"></section>
+  <section class="grid two">
+    <div class="card"><h2>Emails sent vs. replies (last 30 days)</h2><div id="trend"></div></div>
+    <div class="card"><h2>Funnel</h2><div id="funnel"></div></div>
+  </section>
+  <section class="grid three">
+    <div class="card"><h2>Reply rate by sequence step</h2><div id="steps"></div>
+      <div class="sub">Which touch earns the reply. If later steps are near zero, shorten the sequence.</div></div>
+    <div class="card"><h2>Campaigns</h2><div id="camps"></div></div>
+  </section>
+  <section class="card" style="margin-top:14px"><h2>Clients to handle now (replies &amp; interested leads)</h2><div id="hot"></div></section>
+  <section class="card" style="margin-top:14px"><h2>Drafts waiting to send</h2><div id="drafts"></div></section>
+</main>
+<script src="data.js"></script>
+<script>
+if (!window.DASHBOARD_DATA) {
+  document.querySelector("main").innerHTML = '<p class="empty">No data yet. Run <code>py run.py demo</code> to preview, or <code>py run.py report</code> for your own figures.</p>';
+  throw new Error("dashboard/data.js is missing");
+}
+const D = window.DASHBOARD_DATA, K = D.kpis, $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("gen").textContent = "Updated " + new Date(D.generated_at).toLocaleString();
+$("demo").hidden = !D.demo;
+
+// KPI cards: [label, value, hint, alert?]
+const cards = [
+  ["Needs your action", K.needs_action, "interested or unanswered replies", K.needs_action > 0],
+  ["Meetings booked", K.meetings, K.meeting_rate + "% of delivered"],
+  ["Reply rate", K.reply_rate + "%", "human replies / delivered (good: 5-10%)"],
+  ["Positive reply rate", K.positive_rate + "%", "interested + meetings / delivered"],
+  ["Emails sent", K.emails_sent, K.contacted + " leads contacted of " + K.leads],
+  ["Bounce rate", K.bounce_rate + "%", "keep under 2%", K.bounce_rate >= 2],
+  ["Unsubscribe rate", K.unsubscribe_rate + "%", "keep under 1%", K.unsubscribe_rate >= 1],
+  ["Avg days to reply", K.avg_days_to_reply, "speed of response"],
+];
+$("kpis").innerHTML = cards.map(c => `<div class="card kpi ${c[3] ? "alert" : ""}"><div class="l">${c[0]}</div><div class="v">${c[1]}</div><div class="h">${c[2]}</div></div>`).join("");
+
+// Trend: bars for sent, line for replies
+(function(){
+  const d = D.daily, W = 720, H = 220, p = {l:34, r:10, t:10, b:24}, iw = W-p.l-p.r, ih = H-p.t-p.b;
+  const max = Math.max(5, ...d.map(x => x.sent)), rmax = Math.max(2, ...d.map(x => x.replies));
+  const bw = iw / d.length, y = v => p.t + ih - v / max * ih, yr = v => p.t + ih - v / rmax * ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Daily sent and replies">`;
+  for (let i = 0; i <= 4; i++) { const v = Math.round(max * i / 4), yy = y(v);
+    s += `<line x1="${p.l}" x2="${W-p.r}" y1="${yy}" y2="${yy}" stroke="#e4e7ec"/><text x="${p.l-6}" y="${yy+4}" text-anchor="end">${v}</text>`; }
+  d.forEach((x, i) => { s += `<rect x="${p.l+i*bw+2}" y="${y(x.sent)}" width="${bw-4}" height="${ih-(y(x.sent)-p.t)}" fill="#9db8f5"><title>${x.date}: ${x.sent} sent, ${x.replies} replies</title></rect>`;
+    if (i % 5 === 0) s += `<text x="${p.l+i*bw}" y="${H-6}">${x.date.slice(5)}</text>`; });
+  s += `<polyline fill="none" stroke="#12805c" stroke-width="2" points="${d.map((x,i)=>`${p.l+i*bw+bw/2},${yr(x.replies)}`).join(" ")}"/></svg>`;
+  s += `<div class="sub"><span style="color:#6f93ee">&#9632;</span> sent (left axis) &nbsp; <span style="color:#12805c">&#9632;</span> replies (scaled to 0&ndash;${rmax}) &nbsp; daily cap ${D.daily_cap}</div>`;
+  $("trend").innerHTML = s;
+})();
+
+$("funnel").innerHTML = (() => { const m = Math.max(1, D.funnel[0].n);
+  return D.funnel.map((f, i) => { const prev = i ? D.funnel[i-1].n : f.n;
+    return `<div class="frow"><span>${f.label}</span><div><div class="bar" style="width:${Math.max(6, f.n/m*100)}%">${f.n}</div></div><span class="sub">${i && prev ? Math.round(100*f.n/prev)+"%" : ""}</span></div>`; }).join(""); })();
+
+$("steps").innerHTML = `<table><tr><th>Step</th><th>Sent</th><th>Replies</th><th>Rate</th></tr>` +
+  D.steps.map(s => `<tr><td>${s.step === 1 ? "1 (first touch)" : "Follow-up " + (s.step-1)}</td><td>${s.sent}</td><td>${s.replies}</td><td>${s.rate}%</td></tr>`).join("") + "</table>";
+
+$("camps").innerHTML = D.campaigns.length ? `<table><tr><th>Campaign</th><th>Leads</th><th>Contacted</th><th>Reply %</th><th>Positive</th></tr>` +
+  D.campaigns.map(c => `<tr><td>${esc(c.campaign)}</td><td>${c.leads}</td><td>${c.contacted}</td><td>${c.reply_rate}%</td><td>${c.positive}</td></tr>`).join("") + "</table>" : `<div class="empty">No campaigns yet.</div>`;
+
+const pill = s => `<span class="pill ${["interested","meeting","replied"].includes(s) ? s : "other"}">${esc(s)}</span>`;
+$("hot").innerHTML = D.hot_leads.length ? `<table><tr><th>Lead</th><th>Status</th><th>Latest reply</th><th>Received</th><th>Next step</th></tr>` +
+  D.hot_leads.map(h => `<tr><td><b>${esc(h.first_name)}</b>, ${esc(h.company)}<div class="sub">${esc(h.email)}</div></td><td>${pill(h.status)}</td>
+    <td class="snip">${esc(h.snippet)}</td><td class="sub">${new Date(h.received_at).toLocaleDateString()}</td>
+    <td>${h.suggested_reply ? `<details><summary>Suggested reply</summary><pre>${esc(h.suggested_reply)}</pre></details>` : "Review &amp; reply by hand"}</td></tr>`).join("") + "</table>"
+  : `<div class="empty">No replies waiting. Nice and quiet.</div>`;
+
+$("drafts").innerHTML = D.pending_drafts.length ? `<table><tr><th>Lead</th><th>Step</th><th>Drafted</th></tr>` +
+  D.pending_drafts.map(x => `<tr><td>${esc(x.first_name)}, ${esc(x.company)} <span class="sub">${esc(x.email)}</span></td><td>${x.step}</td><td class="sub">${new Date(x.created_at).toLocaleDateString()}</td></tr>`).join("") + "</table>"
+  : `<div class="empty">Nothing queued.</div>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+email,first_name,company,role,website,campaign
+jane@example-co.com,Jane,Example Co,Founder,example-co.com,default
+sam@sample-labs.io,Sam,Sample Labs,CTO,sample-labs.io,default
+info@skipme.com,Skip,Skipme,Owner,skipme.com,default
+not-an-email,Bad,Row,,,default
